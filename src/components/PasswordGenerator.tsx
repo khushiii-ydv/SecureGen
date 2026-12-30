@@ -1,16 +1,17 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, Info, RotateCcw, Sparkles } from 'lucide-react';
-import type { StrengthResult } from '../types/password';
 import { usePasswordGenerator } from '../hooks/usePasswordGenerator';
+import { evaluatePasswordStrength } from '../utils/passwordStrength';
+import { copyToClipboard } from '../utils/clipboard';
 import { PasswordDisplay } from './PasswordDisplay';
 import { StrengthIndicator } from './StrengthIndicator';
 import { PasswordLength } from './PasswordLength';
 import { CharacterOptions } from './CharacterOptions';
+import { Toast } from './Toast';
+import type { ToastMessage, ToastVariant } from './Toast';
 
-const PLACEHOLDER_STRENGTH: StrengthResult = {
-  level: 'Strong',
-  score: 3,
-};
+const COPY_FEEDBACK_MS = 2000;
+const TOAST_DURATION_MS = 3000;
 
 export function PasswordGenerator() {
   const {
@@ -26,21 +27,93 @@ export function PasswordGenerator() {
     toggleVisibility,
     reset,
   } = usePasswordGenerator();
+
+  const [isCopied, setIsCopied] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const copyTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const toastIdRef = useRef(0);
+
+  const strength = useMemo(
+    () => evaluatePasswordStrength(password),
+    [password],
+  );
+
+  const clearCopyTimer = useCallback(() => {
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+  }, []);
+
+  const clearToastTimer = useCallback(() => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearCopyTimer();
+      clearToastTimer();
+    };
+  }, [clearCopyTimer, clearToastTimer]);
+
+  const showToast = useCallback(
+    (message: string, variant: ToastVariant) => {
+      clearToastTimer();
+      toastIdRef.current += 1;
+      setToast({ id: toastIdRef.current, message, variant });
+      toastTimerRef.current = window.setTimeout(() => {
+        setToast(null);
+        toastTimerRef.current = null;
+      }, TOAST_DURATION_MS);
+    },
+    [clearToastTimer],
+  );
+
+  const dismissToast = useCallback(() => {
+    clearToastTimer();
+    setToast(null);
+  }, [clearToastTimer]);
+
+  const resetCopiedState = useCallback(() => {
+    clearCopyTimer();
+    setIsCopied(false);
+  }, [clearCopyTimer]);
 
   const handleGenerate = () => {
     setNotice(null);
+    resetCopiedState();
     generate();
   };
 
-  const handleCopy = () => {
-    setNotice(
-      'Clipboard copy and toast feedback will be connected in Phase 5.',
-    );
+  const handleCopy = async () => {
+    const result = await copyToClipboard(password);
+
+    if (result.ok) {
+      clearCopyTimer();
+      setIsCopied(true);
+      showToast('Copied!', 'success');
+      copyTimerRef.current = window.setTimeout(() => {
+        setIsCopied(false);
+        copyTimerRef.current = null;
+      }, COPY_FEEDBACK_MS);
+    } else {
+      resetCopiedState();
+      showToast(
+        result.error ?? 'Unable to copy password to clipboard.',
+        'error',
+      );
+    }
   };
 
   const handleReset = () => {
     reset();
+    resetCopiedState();
     setNotice(
       'Settings reset to default (12 characters, all categories enabled).',
     );
@@ -55,13 +128,22 @@ export function PasswordGenerator() {
         <PasswordDisplay
           password={password}
           isVisible={isVisible}
+          isCopied={isCopied}
           onToggleVisibility={toggleVisibility}
-          onCopy={handleCopy}
+          onCopy={() => {
+            void handleCopy();
+          }}
           onRegenerate={handleGenerate}
           isRegenerateDisabled={!cryptoAvailable}
         />
 
-        <StrengthIndicator strength={password ? PLACEHOLDER_STRENGTH : null} />
+        <div className="space-y-1.5">
+          <StrengthIndicator strength={strength} />
+          <p className="px-1 text-[11px] text-slate-400">
+            Strength is an estimate based on length, character variety, and
+            uniqueness — not a formal security audit.
+          </p>
+        </div>
 
         <div className="h-px bg-panel-surface/80" aria-hidden="true" />
 
@@ -123,6 +205,8 @@ export function PasswordGenerator() {
           </button>
         </div>
       </div>
+
+      <Toast toast={toast} onDismiss={dismissToast} />
     </section>
   );
 }

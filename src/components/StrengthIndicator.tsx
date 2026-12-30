@@ -29,10 +29,11 @@ export function StrengthIndicator({ strength }: StrengthIndicatorProps) {
           ? `Estimated password strength: ${strength.level}`
           : 'Password strength unavailable'
       }
+      title="Heuristic estimate based on length, character categories, and diversity — not a formal security audit."
     >
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
         <span className="text-xs font-medium tracking-wider text-slate-300 uppercase">
-          Strength
+          Est. Strength
         </span>
         <span
           className={`text-sm font-semibold ${
