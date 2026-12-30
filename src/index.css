@@ -50,3 +50,49 @@
     outline-offset: 2px;
   }
 }
+
+/* Custom Range Slider for Dark Generator Panel */
+.length-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.length-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 20px;
+  width: 20px;
+  border-radius: 9999px;
+  background-color: var(--color-primary);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.length-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  background-color: var(--color-primary-hover);
+}
+
+.length-slider::-moz-range-thumb {
+  height: 20px;
+  width: 20px;
+  border-radius: 9999px;
+  background-color: var(--color-primary);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.length-slider::-moz-range-thumb:hover {
+  transform: scale(1.1);
+  background-color: var(--color-primary-hover);
+}
+
+.length-slider:focus-visible {
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: 4px;
+}
