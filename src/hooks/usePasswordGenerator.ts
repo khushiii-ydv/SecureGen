@@ -60,6 +60,10 @@ export function usePasswordGenerator() {
   const cryptoAvailable = isCryptoSupported();
 
   const setLength = useCallback((nextLength: number) => {
+    if (!Number.isFinite(nextLength)) {
+      return;
+    }
+
     const clamped = Math.min(
       MAX_PASSWORD_LENGTH,
       Math.max(MIN_PASSWORD_LENGTH, Math.round(nextLength)),

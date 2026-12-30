@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import {
   MAX_PASSWORD_LENGTH,
@@ -7,13 +8,29 @@ import {
 interface PasswordLengthProps {
   length: number;
   onChange: (nextLength: number) => void;
+  onValidationChange?: (error: string | null) => void;
 }
 
-export function PasswordLength({ length, onChange }: PasswordLengthProps) {
+const RANGE_ERROR_MESSAGE = `Enter a whole number between ${MIN_PASSWORD_LENGTH} and ${MAX_PASSWORD_LENGTH}.`;
+
+export function PasswordLength({
+  length,
+  onChange,
+  onValidationChange,
+}: PasswordLengthProps) {
   const clampedLength = Math.min(
     MAX_PASSWORD_LENGTH,
     Math.max(MIN_PASSWORD_LENGTH, length),
   );
+  const [draft, setDraft] = useState<string>(String(clampedLength));
+  const [inputError, setInputError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDraft(String(clampedLength));
+    setInputError(null);
+    onValidationChange?.(null);
+  }, [clampedLength, onValidationChange]);
+
   const fillPercent =
     ((clampedLength - MIN_PASSWORD_LENGTH) /
       (MAX_PASSWORD_LENGTH - MIN_PASSWORD_LENGTH)) *
@@ -22,27 +39,62 @@ export function PasswordLength({ length, onChange }: PasswordLengthProps) {
   const handleSliderChange = (event: ChangeEvent<HTMLInputElement>) => {
     const parsed = Number.parseInt(event.target.value, 10);
     if (!Number.isNaN(parsed)) {
-      onChange(
-        Math.min(MAX_PASSWORD_LENGTH, Math.max(MIN_PASSWORD_LENGTH, parsed)),
+      const next = Math.min(
+        MAX_PASSWORD_LENGTH,
+        Math.max(MIN_PASSWORD_LENGTH, parsed),
       );
+      setDraft(String(next));
+      setInputError(null);
+      onValidationChange?.(null);
+      onChange(next);
     }
   };
 
   const handleNumberChange = (event: ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value;
-    if (raw === '') {
-      onChange(MIN_PASSWORD_LENGTH);
+    setDraft(raw);
+
+    if (raw.trim() === '') {
+      setInputError(RANGE_ERROR_MESSAGE);
+      onValidationChange?.(RANGE_ERROR_MESSAGE);
       return;
     }
 
-    const parsed = Number.parseInt(raw, 10);
-    if (Number.isNaN(parsed)) {
+    const parsed = Number(raw);
+    if (
+      !Number.isInteger(parsed) ||
+      parsed < MIN_PASSWORD_LENGTH ||
+      parsed > MAX_PASSWORD_LENGTH
+    ) {
+      setInputError(RANGE_ERROR_MESSAGE);
+      onValidationChange?.(RANGE_ERROR_MESSAGE);
       return;
     }
 
-    onChange(
-      Math.min(MAX_PASSWORD_LENGTH, Math.max(MIN_PASSWORD_LENGTH, parsed)),
+    setInputError(null);
+    onValidationChange?.(null);
+    onChange(parsed);
+  };
+
+  const handleNumberBlur = () => {
+    const parsed = Number(draft);
+    if (draft.trim() === '' || !Number.isFinite(parsed)) {
+      setDraft(String(clampedLength));
+      setInputError(null);
+      onValidationChange?.(null);
+      return;
+    }
+
+    const next = Math.min(
+      MAX_PASSWORD_LENGTH,
+      Math.max(MIN_PASSWORD_LENGTH, Math.round(parsed)),
     );
+    setDraft(String(next));
+    setInputError(null);
+    onValidationChange?.(null);
+    if (next !== length) {
+      onChange(next);
+    }
   };
 
   return (
@@ -66,10 +118,18 @@ export function PasswordLength({ length, onChange }: PasswordLengthProps) {
           min={MIN_PASSWORD_LENGTH}
           max={MAX_PASSWORD_LENGTH}
           step={1}
-          value={clampedLength}
+          inputMode="numeric"
+          value={draft}
           onChange={handleNumberChange}
+          onBlur={handleNumberBlur}
           aria-label="Password length numeric input"
-          className="h-9 w-20 rounded-xl border border-panel-surface bg-[#0A1326] px-2.5 text-center font-mono text-sm font-semibold text-white transition-colors hover:border-accent-light/60 focus:border-primary focus:outline-none"
+          aria-invalid={inputError !== null}
+          aria-describedby={inputError ? 'password-length-error' : undefined}
+          className={`h-9 w-20 rounded-xl border bg-[#0A1326] px-2.5 text-center font-mono text-sm font-semibold text-white transition-colors focus:outline-none ${
+            inputError
+              ? 'border-rose-400 focus:border-rose-400'
+              : 'border-panel-surface hover:border-accent-light/60 focus:border-primary'
+          }`}
         />
       </div>
 
@@ -95,6 +155,16 @@ export function PasswordLength({ length, onChange }: PasswordLengthProps) {
           {MAX_PASSWORD_LENGTH}
         </span>
       </div>
+
+      {inputError && (
+        <p
+          id="password-length-error"
+          role="alert"
+          className="text-xs text-rose-300"
+        >
+          {inputError}
+        </p>
+      )}
     </div>
   );
 }

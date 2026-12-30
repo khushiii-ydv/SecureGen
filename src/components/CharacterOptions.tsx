@@ -11,11 +11,28 @@ interface CharacterOptionsProps {
 }
 
 export function CharacterOptions({ options, onToggle }: CharacterOptionsProps) {
+  const hasSelection = Object.values(options).some(Boolean);
+
   return (
-    <fieldset className="space-y-3">
-      <legend className="text-sm font-medium text-slate-100">
-        Character Categories
-      </legend>
+    <fieldset
+      className="space-y-3"
+      aria-invalid={!hasSelection}
+      aria-describedby={!hasSelection ? 'character-options-error' : undefined}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <legend className="text-sm font-medium text-slate-100">
+          Character Categories
+        </legend>
+        {!hasSelection && (
+          <span
+            id="character-options-error"
+            role="alert"
+            className="text-xs font-medium text-rose-300"
+          >
+            Select at least one category
+          </span>
+        )}
+      </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {CHARACTER_OPTIONS.map(({ key, label, sample }) => {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, Info, RotateCcw, Sparkles } from 'lucide-react';
 import { usePasswordGenerator } from '../hooks/usePasswordGenerator';
 import { evaluatePasswordStrength } from '../utils/passwordStrength';
-import { copyToClipboard } from '../utils/clipboard';
+import { copyToClipboard, isClipboardSupported } from '../utils/clipboard';
 import { PasswordDisplay } from './PasswordDisplay';
 import { StrengthIndicator } from './StrengthIndicator';
 import { PasswordLength } from './PasswordLength';
@@ -29,8 +29,11 @@ export function PasswordGenerator() {
   } = usePasswordGenerator();
 
   const [isCopied, setIsCopied] = useState(false);
+  const [lengthError, setLengthError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const clipboardAvailable = isClipboardSupported();
 
   const copyTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -87,6 +90,10 @@ export function PasswordGenerator() {
 
   const handleGenerate = () => {
     setNotice(null);
+    if (lengthError) {
+      showToast(lengthError, 'error');
+      return;
+    }
     resetCopiedState();
     generate();
   };
@@ -114,10 +121,13 @@ export function PasswordGenerator() {
   const handleReset = () => {
     reset();
     resetCopiedState();
+    setLengthError(null);
     setNotice(
       'Settings reset to default (12 characters, all categories enabled).',
     );
   };
+
+  const activeError = error ?? lengthError;
 
   return (
     <section
@@ -134,6 +144,7 @@ export function PasswordGenerator() {
             void handleCopy();
           }}
           onRegenerate={handleGenerate}
+          isCopyDisabled={!password}
           isRegenerateDisabled={!cryptoAvailable}
         />
 
@@ -153,6 +164,7 @@ export function PasswordGenerator() {
             setLength(nextLength);
             setNotice(null);
           }}
+          onValidationChange={setLengthError}
         />
 
         <CharacterOptions
@@ -163,17 +175,30 @@ export function PasswordGenerator() {
           }}
         />
 
-        {error && (
+        {activeError && (
           <div
             role="alert"
             className="flex items-start gap-2.5 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-2.5 text-xs leading-relaxed text-rose-200"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{error}</span>
+            <span>{activeError}</span>
           </div>
         )}
 
-        {!error && notice && (
+        {!activeError && !clipboardAvailable && (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 rounded-xl border border-amber-300/35 bg-amber-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-amber-200"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              Clipboard API is unavailable in this browser or context. You can
+              still generate and manually select your password to copy it.
+            </span>
+          </div>
+        )}
+
+        {!activeError && notice && (
           <div
             role="status"
             aria-live="polite"
