@@ -1,64 +1,49 @@
 import { useState } from 'react';
-import { Info, RotateCcw, Sparkles } from 'lucide-react';
-import {
-  DEFAULT_CHARACTER_OPTIONS,
-  DEFAULT_PASSWORD_LENGTH,
-} from '../constants/passwordOptions';
-import type {
-  CharacterOptionKey,
-  CharacterOptionsState,
-  StrengthResult,
-} from '../types/password';
+import { AlertCircle, Info, RotateCcw, Sparkles } from 'lucide-react';
+import type { StrengthResult } from '../types/password';
+import { usePasswordGenerator } from '../hooks/usePasswordGenerator';
 import { PasswordDisplay } from './PasswordDisplay';
 import { StrengthIndicator } from './StrengthIndicator';
 import { PasswordLength } from './PasswordLength';
 import { CharacterOptions } from './CharacterOptions';
 
-const PLACEHOLDER_PASSWORD = 'A9#kL2!mP4$x';
 const PLACEHOLDER_STRENGTH: StrengthResult = {
   level: 'Strong',
   score: 3,
 };
 
 export function PasswordGenerator() {
-  const [length, setLength] = useState<number>(DEFAULT_PASSWORD_LENGTH);
-  const [options, setOptions] = useState<CharacterOptionsState>({
-    ...DEFAULT_CHARACTER_OPTIONS,
-  });
-  const [isVisible, setIsVisible] = useState<boolean>(true);
+  const {
+    length,
+    options,
+    password,
+    isVisible,
+    error,
+    cryptoAvailable,
+    setLength,
+    toggleOption,
+    generate,
+    toggleVisibility,
+    reset,
+  } = usePasswordGenerator();
   const [notice, setNotice] = useState<string | null>(null);
 
-  const hasSelectedOption = Object.values(options).some(Boolean);
-
-  const handleToggleOption = (key: CharacterOptionKey) => {
-    setOptions((prev) => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
-    setNotice(null);
-  };
-
   const handleGenerate = () => {
-    if (!hasSelectedOption) {
-      setNotice('Select at least one character category to generate a password.');
-      return;
-    }
-    setNotice(
-      'Preview UI only — Web Crypto password generation will be connected in Phase 4.',
-    );
+    setNotice(null);
+    generate();
   };
 
   const handleCopy = () => {
     setNotice(
-      'Preview UI only — Clipboard copy and toast feedback will be connected in Phase 5.',
+      'Clipboard copy and toast feedback will be connected in Phase 5.',
     );
   };
 
   const handleReset = () => {
-    setLength(DEFAULT_PASSWORD_LENGTH);
-    setOptions({ ...DEFAULT_CHARACTER_OPTIONS });
-    setIsVisible(true);
-    setNotice('Settings reset to default (12 characters, all categories enabled).');
+    reset();
+    setNotice(
+      'Settings reset to default (12 characters, all categories enabled).',
+    );
   };
 
   return (
@@ -68,14 +53,15 @@ export function PasswordGenerator() {
     >
       <div className="space-y-6 rounded-[20px] border border-panel-surface bg-panel-dark p-5 text-white shadow-xl sm:p-8">
         <PasswordDisplay
-          password={PLACEHOLDER_PASSWORD}
+          password={password}
           isVisible={isVisible}
-          onToggleVisibility={() => setIsVisible((visible) => !visible)}
+          onToggleVisibility={toggleVisibility}
           onCopy={handleCopy}
           onRegenerate={handleGenerate}
+          isRegenerateDisabled={!cryptoAvailable}
         />
 
-        <StrengthIndicator strength={PLACEHOLDER_STRENGTH} />
+        <StrengthIndicator strength={password ? PLACEHOLDER_STRENGTH : null} />
 
         <div className="h-px bg-panel-surface/80" aria-hidden="true" />
 
@@ -87,9 +73,25 @@ export function PasswordGenerator() {
           }}
         />
 
-        <CharacterOptions options={options} onToggle={handleToggleOption} />
+        <CharacterOptions
+          options={options}
+          onToggle={(key) => {
+            toggleOption(key);
+            setNotice(null);
+          }}
+        />
 
-        {notice && (
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-2.5 text-xs leading-relaxed text-rose-200"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {!error && notice && (
           <div
             role="status"
             aria-live="polite"
@@ -104,7 +106,8 @@ export function PasswordGenerator() {
           <button
             type="button"
             onClick={handleGenerate}
-            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-hover"
+            disabled={!cryptoAvailable}
+            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             Generate Password

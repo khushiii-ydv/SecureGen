@@ -1,5 +1,6 @@
 import type {
   CharacterOptionConfig,
+  CharacterOptionKey,
   CharacterOptionsState,
 } from '../types/password';
 
@@ -14,9 +15,16 @@ export const DEFAULT_CHARACTER_OPTIONS: CharacterOptionsState = {
   symbols: true,
 };
 
+export const CHARACTER_POOLS: Record<CharacterOptionKey, string> = {
+  uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  lowercase: 'abcdefghijklmnopqrstuvwxyz',
+  numbers: '0123456789',
+  symbols: '!@#$%^&()_+-=[]{};,.',
+};
+
 export const CHARACTER_OPTIONS: readonly CharacterOptionConfig[] = [
   { key: 'uppercase', label: 'Uppercase', sample: 'A-Z' },
   { key: 'lowercase', label: 'Lowercase', sample: 'a-z' },
   { key: 'numbers', label: 'Numbers', sample: '0-9' },
-  { key: 'symbols', label: 'Symbols', sample: '!@#$%^&()_+-=[]{};,.' },
+  { key: 'symbols', label: 'Symbols', sample: CHARACTER_POOLS.symbols },
 ];
