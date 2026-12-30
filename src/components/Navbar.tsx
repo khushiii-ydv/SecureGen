@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Lock, Menu, ShieldCheck, X } from 'lucide-react';
+import { Menu, ShieldCheck, X } from 'lucide-react';
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
@@ -57,14 +57,6 @@ export function Navbar() {
               {link.label}
             </a>
           ))}
-
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-bg-main px-3 py-1 text-xs font-medium text-text-primary"
-            title="All passwords are generated locally in your browser."
-          >
-            <Lock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-            Local-only · Private
-          </span>
         </nav>
 
         <button
@@ -100,10 +92,6 @@ export function Navbar() {
                 {link.label}
               </a>
             ))}
-            <div className="mt-2 flex items-center gap-2 rounded-xl border border-border-subtle bg-bg-main px-3 py-2.5 text-xs font-medium text-text-primary">
-              <Lock className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-              <span>Local-only · Generated in your browser</span>
-            </div>
           </div>
         </nav>
       )}
