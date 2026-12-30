@@ -214,7 +214,7 @@ export function PasswordGenerator() {
             type="button"
             onClick={handleGenerate}
             disabled={!cryptoAvailable}
-            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             Generate Password
@@ -223,7 +223,7 @@ export function PasswordGenerator() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-panel-surface bg-panel-surface/60 px-5 text-sm font-medium text-slate-100 transition-colors hover:border-accent-light/50 hover:bg-panel-surface"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-panel-surface bg-panel-surface/60 px-5 text-sm font-medium text-slate-100 transition-all hover:border-accent-light/50 hover:bg-panel-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light active:scale-[0.99]"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Reset Settings

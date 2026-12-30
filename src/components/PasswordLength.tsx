@@ -125,7 +125,7 @@ export function PasswordLength({
           aria-label="Password length numeric input"
           aria-invalid={inputError !== null}
           aria-describedby={inputError ? 'password-length-error' : undefined}
-          className={`h-9 w-20 rounded-xl border bg-[#0A1326] px-2.5 text-center font-mono text-sm font-semibold text-white transition-colors focus:outline-none ${
+          className={`h-9 w-20 rounded-xl border bg-[#0A1326] px-2.5 text-center font-mono text-sm font-semibold text-white transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light ${
             inputError
               ? 'border-rose-400 focus:border-rose-400'
               : 'border-panel-surface hover:border-accent-light/60 focus:border-primary'

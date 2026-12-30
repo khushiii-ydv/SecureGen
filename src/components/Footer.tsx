@@ -24,10 +24,10 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6 text-sm text-text-secondary">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-text-secondary">
           <a
             href="#about"
-            className="rounded-md font-medium transition-colors hover:text-text-primary"
+            className="rounded-md px-1 py-0.5 font-medium transition-colors hover:text-text-primary"
           >
             About
           </a>

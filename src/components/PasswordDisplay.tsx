@@ -41,7 +41,7 @@ export function PasswordDisplay({
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
-          className="w-full bg-transparent font-mono text-lg font-semibold tracking-wider text-white placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none sm:text-xl"
+          className="w-full bg-transparent font-mono text-base font-semibold tracking-wide text-white placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none sm:text-xl sm:tracking-wider"
         />
       </div>
 
@@ -52,7 +52,7 @@ export function PasswordDisplay({
           disabled={!hasPassword}
           aria-label={isVisible ? 'Hide password' : 'Show password'}
           title={isVisible ? 'Hide password' : 'Show password'}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-panel-surface bg-panel-surface/70 text-slate-200 transition-colors hover:border-accent-light/50 hover:bg-panel-surface hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-panel-surface bg-panel-surface/70 text-slate-200 transition-all hover:border-accent-light/50 hover:bg-panel-surface hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100"
         >
           {isVisible ? (
             <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -68,7 +68,7 @@ export function PasswordDisplay({
             disabled={isRegenerateDisabled}
             aria-label="Regenerate password"
             title="Regenerate password"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-panel-surface bg-panel-surface/70 text-slate-200 transition-colors hover:border-accent-light/50 hover:bg-panel-surface hover:text-white disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-panel-surface bg-panel-surface/70 text-slate-200 transition-all hover:border-accent-light/50 hover:bg-panel-surface hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100"
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -80,7 +80,7 @@ export function PasswordDisplay({
           disabled={!hasPassword || isCopyDisabled}
           aria-label={isCopied ? 'Password copied' : 'Copy password to clipboard'}
           title={isCopied ? 'Copied!' : 'Copy password'}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-3.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-3.5 text-sm font-medium text-white transition-all hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100"
         >
           {isCopied ? (
             <>

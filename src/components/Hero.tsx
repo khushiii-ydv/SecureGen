@@ -11,11 +11,11 @@ export function Hero() {
         <span>Zero-storage · Web Crypto API</span>
       </div>
 
-      <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-text-primary sm:text-5xl">
+      <h1 className="mt-5 text-balance font-display text-3xl font-bold tracking-tight text-text-primary sm:text-5xl">
         Create stronger passwords.
       </h1>
 
-      <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-text-secondary sm:text-lg">
+      <p className="mx-auto mt-4 max-w-2xl text-pretty text-sm leading-relaxed text-text-secondary sm:text-lg">
         Generate secure, random passwords in seconds. Customize your preferences
         and protect your digital accounts.
       </p>

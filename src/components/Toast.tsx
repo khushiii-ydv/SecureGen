@@ -50,7 +50,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
     >
       <div
         role={isError ? 'alert' : 'status'}
-        className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border px-4 py-3 shadow-lg transition-all ${container}`}
+        className={`toast-enter pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border px-4 py-3 shadow-lg transition-colors ${container}`}
       >
         <Icon className={`h-5 w-5 shrink-0 ${iconClass}`} aria-hidden="true" />
         <p className="flex-1 text-sm font-medium">{toast.message}</p>

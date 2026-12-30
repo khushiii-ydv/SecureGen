@@ -48,11 +48,11 @@ export function SecurityFeatures() {
         </p>
       </div>
 
-      <div className="mt-10 grid gap-5 sm:gap-6 md:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
         {FEATURES.map(({ icon: Icon, title, description }) => (
           <article
             key={title}
-            className="rounded-2xl border border-border-subtle bg-bg-card p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-light/70 hover:shadow-md"
+            className="rounded-2xl border border-border-subtle bg-bg-card p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-light/70 hover:shadow-md sm:last:col-span-2 lg:last:col-span-1"
           >
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-bg-main text-primary">
               <Icon className="h-5 w-5" aria-hidden="true" />
